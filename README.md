@@ -2,7 +2,7 @@
 
 A personal life-management application. Aggregates data from third-party
 services (Strava, Cronometer, Apple Health, Plaid, etc.) and from
-first-party modules (weightlifting, running, scheduling, health, bloodwork,
+first-party modules (scheduling, health, bloodwork,
 finance) into a unified, queryable timeline backed by Postgres, with an AI
 assistant that can read and act across every module.
 
@@ -111,8 +111,6 @@ supabase stop
 │   ├── app/
 │   │   ├── (app)/            Auth-guarded app: dashboard + module hubs
 │   │   │   ├── log/          Manual logging forms
-│   │   │   ├── lifting/      Weightlifting module
-│   │   │   ├── running/      Running module
 │   │   │   ├── health/       Health hub
 │   │   │   ├── schedule/     Scheduler / planner
 │   │   │   ├── habits/       Habit tracking
@@ -168,7 +166,8 @@ RLS on after data exists is much harder than starting with it on.
 
 ## Status & roadmap
 
-Phases 1–3 (foundation, manual logging, weightlifting) are complete, and
+Phases 1–3 (foundation, manual logging, weightlifting) are complete (the
+workout features have since moved to a separate app on the same database), and
 Phase 4 (base Life Hub features — scheduler, goals, dashboard, running/health
 modules, AI assistant) is mostly shipped. Integrations (Strava, Cronometer,
 Apple Health, Plaid) and the finance/knowledge domains are still ahead.

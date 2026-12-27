@@ -49,22 +49,6 @@ type SpecialistConfig = {
 
 const SPECIALISTS: SpecialistConfig[] = [
   {
-    domain: "lifting",
-    toolName: "consult_lifting",
-    label: "lifting coach",
-    consultDescription:
-      "Delegate a lifting question to the user's lifting-coach sub-agent. It reads the active mesocycle, recent sessions, PRs, and lifting rules, and can propose lifting-rule changes, a scheduled session, or a lifting goal. Returns a concise expert finding plus any proposals. Use for analytical / multi-fact lifting questions; for a single fact (e.g. one PR) use the direct read tools instead. Pass a self-contained question.",
-    allowedActions: ["update_lifting_rules", "schedule_event", "create_goal"],
-  },
-  {
-    domain: "running",
-    toolName: "consult_running",
-    label: "running coach",
-    consultDescription:
-      "Delegate a running question to the user's running-coach sub-agent. It reads recent runs (mileage/pace/HR) and running rules, and can propose running-rule changes, a scheduled run, or a running goal. Returns a concise finding plus any proposals. Use for analytical running questions, not single-fact lookups. Pass a self-contained question.",
-    allowedActions: ["update_running_rules", "schedule_event", "create_goal"],
-  },
-  {
     domain: "health",
     toolName: "consult_health",
     label: "health coach",

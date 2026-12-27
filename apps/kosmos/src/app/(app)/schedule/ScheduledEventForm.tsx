@@ -104,7 +104,7 @@ export function ScheduledEventForm({
           id="title"
           name="title"
           required
-          placeholder="Lifting session, dinner, dentist…"
+          placeholder="Workout, dinner, dentist…"
           autoCapitalize="sentences"
           key={`t-${submitted ? "s" : "i"}`}
           defaultValue={pick("title", defaults.title)}

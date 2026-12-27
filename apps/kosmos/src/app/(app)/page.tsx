@@ -1,6 +1,6 @@
 // Authenticated home / Life Hub dashboard. A daily-briefing layout: what's on
-// today, where my training stands, how my habits + goals are going, what I
-// recently logged. Everything links into the module pages for deeper context.
+// today, how my habits + goals are going, what I recently logged. Everything
+// links into the module pages for deeper context.
 //
 // This server component owns ALL data fetching, then hands the rendered widget
 // nodes to <HomeDashboard> (client), which renders them in the user's saved
@@ -11,10 +11,6 @@ import type { ReactNode } from "react";
 
 import { createClient } from "@/lib/supabase/server";
 import { computeHabitProgress } from "@/lib/scheduler/streak";
-import {
-  computeMesoProgress,
-  type MesocycleRow,
-} from "@/lib/lifting/mesocycle";
 import {
   WIDGET_LABELS,
   normalizeOrder,
@@ -34,13 +30,11 @@ import {
   sleepTrend,
   moodTrend,
   weightTrend,
-  trainingLoadTrend,
 } from "@/lib/analytics/metrics";
 import { fetchCalendarItems } from "@/lib/calendar/data";
 
 import { HomeDashboard, type HomeWidget } from "./home/HomeDashboard";
 import { TodayWidget } from "./home/widgets/TodayWidget";
-import { TrainingWidget } from "./home/widgets/TrainingWidget";
 import { HabitsWidget, type HabitItem } from "./home/widgets/HabitsWidget";
 import { GoalsWidget } from "./home/widgets/GoalsWidget";
 import { QuickLogWidget } from "./home/widgets/QuickLogWidget";
@@ -50,7 +44,6 @@ import { CalendarWidget } from "./home/widgets/CalendarWidget";
 import { SleepChartWidget } from "./home/widgets/SleepChartWidget";
 import { WeightTrendWidget } from "./home/widgets/WeightTrendWidget";
 import { MoodTrendWidget } from "./home/widgets/MoodTrendWidget";
-import { TrainingLoadWidget } from "./home/widgets/TrainingLoadWidget";
 import { type GoalForCard } from "./goals/GoalCard";
 
 export default async function HomePage() {
@@ -74,8 +67,6 @@ export default async function HomePage() {
 
   const [
     todaysScheduledRes,
-    activeMesoRes,
-    inProgressSessionRes,
     habitsRes,
     habitEventsRes,
     topGoalsRes,
@@ -84,7 +75,6 @@ export default async function HomePage() {
     sleepT,
     moodT,
     weightT,
-    trainingT,
     calendarItems,
   ] = await Promise.all([
     supabase
@@ -98,23 +88,6 @@ export default async function HomePage() {
       .gte("scheduled_for", todayStart.toISOString())
       .lt("scheduled_for", tomorrowStart.toISOString())
       .order("scheduled_for", { ascending: true }),
-    supabase
-      .schema("wellness")
-      .from("mesocycles")
-      .select(
-        "id, name, started_at, planned_weeks, deload_week_number, ended_at",
-      )
-      .is("ended_at", null)
-      .maybeSingle(),
-    supabase
-      .schema("wellness")
-      .from("workouts")
-      .select("id, started_at, title")
-      .eq("kind", "lifting")
-      .is("ended_at", null)
-      .order("started_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
     supabase
       .schema("shared")
       .from("habits")
@@ -164,7 +137,6 @@ export default async function HomePage() {
     sleepTrend(supabase, 30),
     moodTrend(supabase, 30),
     weightTrend(supabase, 90),
-    trainingLoadTrend(supabase, 12),
     fetchCalendarItems(
       supabase,
       monthGridStart.toISOString(),
@@ -173,9 +145,6 @@ export default async function HomePage() {
   ]);
 
   const todaysScheduled = todaysScheduledRes.data ?? [];
-  const activeMeso = activeMesoRes.data as MesocycleRow | null;
-  const mesoProgress = activeMeso ? computeMesoProgress(activeMeso) : null;
-  const inProgressSession = inProgressSessionRes.data;
   const habits = habitsRes.data ?? [];
   const habitEvents = habitEventsRes.data ?? [];
   const topGoals = (topGoalsRes.data ?? []) as GoalForCard[];
@@ -213,24 +182,13 @@ export default async function HomePage() {
   // Sections are always present; the rest self-hide when empty.
   const nodes: Record<HomeWidgetId, ReactNode | null> = {
     today:
-      todaysScheduled.length > 0 || inProgressSession ? (
-        <TodayWidget
-          inProgressSession={inProgressSession ?? null}
-          scheduled={todaysScheduled}
-        />
-      ) : null,
-    training:
-      activeMeso && mesoProgress ? (
-        <TrainingWidget meso={activeMeso} progress={mesoProgress} />
+      todaysScheduled.length > 0 ? (
+        <TodayWidget scheduled={todaysScheduled} />
       ) : null,
     habits: habitItems.length > 0 ? <HabitsWidget items={habitItems} /> : null,
     goals: topGoals.length > 0 ? <GoalsWidget goals={topGoals} /> : null,
     sleepchart:
       sleepT.points.length > 0 ? <SleepChartWidget trend={sleepT} /> : null,
-    trainingload:
-      trainingT.points.length > 0 ? (
-        <TrainingLoadWidget trend={trainingT} />
-      ) : null,
     weighttrend:
       weightT.points.length > 0 ? <WeightTrendWidget trend={weightT} /> : null,
     moodtrend:
@@ -248,8 +206,6 @@ export default async function HomePage() {
 
   const isEmpty =
     todaysScheduled.length === 0 &&
-    !activeMeso &&
-    !inProgressSession &&
     habits.length === 0 &&
     topGoals.length === 0 &&
     latestEvents.length === 0;

@@ -8,7 +8,7 @@ import "server-only";
 import { format } from "date-fns";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { dayKey, weekKey, lastNDays, lastNWeeks, avg1 } from "./buckets";
+import { dayKey, lastNDays, avg1 } from "./buckets";
 import type { TrendResult } from "./types";
 
 function isoDaysAgo(days: number): string {
@@ -170,41 +170,4 @@ export async function moodTrend(
       { key: "stress", label: "Stress" },
     ],
   };
-}
-
-// Weekly lifting volume (sum of weight*reps across all sets) over `weeks` weeks.
-export async function trainingLoadTrend(
-  supabase: SupabaseClient,
-  weeks = 12,
-): Promise<TrendResult> {
-  const { data } = await supabase
-    .schema("wellness")
-    .from("workouts")
-    .select("started_at, lifting_sets(weight_lbs, reps)")
-    .eq("kind", "lifting")
-    .gte("started_at", isoDaysAgo(weeks * 7))
-    .order("started_at", { ascending: true });
-  const rows = data ?? [];
-  if (rows.length === 0) return { points: [], series: [] };
-
-  const byWeek = new Map<string, number>();
-  for (const w of rows) {
-    const k = weekKey(new Date(w.started_at));
-    const sets = (w.lifting_sets ?? []) as {
-      weight_lbs: number | null;
-      reps: number | null;
-    }[];
-    const vol = sets.reduce(
-      (a, s) => a + (s.weight_lbs ?? 0) * (s.reps ?? 0),
-      0,
-    );
-    byWeek.set(k, (byWeek.get(k) ?? 0) + vol);
-  }
-
-  const points = lastNWeeks(weeks).map((b) => ({
-    x: b.label,
-    volume: Math.round(byWeek.get(b.key) ?? 0),
-  }));
-
-  return { points, series: [{ key: "volume", label: "Volume (lb)" }] };
 }

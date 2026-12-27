@@ -46,7 +46,6 @@ export async function syncStrava(): Promise<SyncResult> {
       source,
     );
     revalidatePath("/integrations");
-    revalidatePath("/running");
     revalidatePath("/");
     const message =
       detailErrors > 0

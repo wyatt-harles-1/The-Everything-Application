@@ -6,16 +6,11 @@
 // undefined via `emptyAsUndefined` so optional fields don't blow up when the
 // input is left blank.
 //
-// Wave 1 covers: workouts (+ lifting / cardio / mobility children), meals,
+// Wave 1 covers: meals,
 // sleep, mood. Wave 2 + 3 schemas live further down the file when they're
 // added.
 
 import { z } from "zod";
-
-import {
-  muscleGroups,
-  equipmentTypes,
-} from "@/lib/lifting/starter-exercises";
 
 // ----- shared helpers --------------------------------------------------------
 
@@ -51,89 +46,6 @@ const optionalDate = z.preprocess(
   (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
   z.coerce.date().optional(),
 );
-
-// ============================================================================
-// WORKOUTS - parent + per-kind children
-// ============================================================================
-
-export const workoutKinds = [
-  "lifting",
-  "running",
-  "cycling",
-  "swimming",
-  "mobility",
-  "walk",
-  "sport",
-  "other",
-] as const;
-
-export const workoutBaseSchema = z.object({
-  started_at: z.coerce.date(),
-  ended_at: optionalDate,
-  kind: z.enum(workoutKinds),
-  title: optionalText,
-  // Perceived effort uses a 1-10 RatingScale. Optional because not every kind
-  // benefits from it (a 5-minute mobility flow probably doesn't).
-  perceived_effort: optionalInt.refine(
-    (v) => v === undefined || (v >= 1 && v <= 10),
-    "Perceived effort must be 1-10",
-  ),
-  notes: optionalText,
-  location: optionalText,
-}).refine(
-  (v) => !v.ended_at || v.ended_at >= v.started_at,
-  { message: "End time must be after start time", path: ["ended_at"] },
-);
-
-// One row inside the sets array. Lifting forms collect any number of these
-// and post them alongside the parent workout fields.
-export const liftingSetSchema = z.object({
-  exercise_name: z.string().trim().min(1, "Exercise name is required"),
-  set_number: z.coerce.number().int().min(1),
-  reps: optionalInt,
-  weight_lbs: optionalNumber,
-  rpe: optionalNumber.refine(
-    (v) => v === undefined || (v >= 1 && v <= 10),
-    "RPE must be 1-10",
-  ),
-  // Reps in reserve - RP-style alternative to RPE. Some coaches prescribe
-  // one and not the other; we store whichever the user records.
-  rir: optionalNumber.refine(
-    (v) => v === undefined || (v >= 0 && v <= 10),
-    "RIR must be 0-10",
-  ),
-  // "3-1-1-0" eccentric-pause-concentric-rest tempo string. Free-text;
-  // not parsed at the DB level.
-  tempo: optionalText,
-  is_warmup: z.preprocess(
-    // Checkboxes either send "on" or omit the field entirely.
-    (v) => v === "on" || v === true || v === "true",
-    z.boolean(),
-  ),
-  notes: optionalText,
-});
-
-export const cardioSessionSchema = z.object({
-  distance_meters: optionalNumber,
-  duration_seconds: optionalInt,
-  avg_heart_rate: optionalInt,
-  max_heart_rate: optionalInt,
-  elevation_gain_meters: optionalNumber,
-  route_notes: optionalText,
-  // Optional link to a wellness.shoes row (Phase 4d-running). Empty string
-  // from the form -> undefined; the action then writes null.
-  shoe_id: z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-    z.string().uuid().optional(),
-  ),
-});
-
-export const mobilityEntrySchema = z.object({
-  focus_area: optionalText,
-  protocol: optionalText,
-  duration_minutes: optionalInt,
-});
-
 
 // ============================================================================
 // MEALS
@@ -361,116 +273,6 @@ export const bloodworkResultSchema = z
   );
 
 export type BloodworkResultInput = z.infer<typeof bloodworkResultSchema>;
-
-// ============================================================================
-// EXERCISES (Phase 3 - lifting library)
-// ============================================================================
-
-export const exerciseSchema = z.object({
-  name: z.string().trim().min(1, "Name is required"),
-  muscle_group: z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-    z.enum(muscleGroups).optional(),
-  ),
-  equipment: z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
-    z.enum(equipmentTypes).optional(),
-  ),
-  // Per-exercise default rest seconds for the gym-mode timer. NULL = use
-  // the 90s global default.
-  default_rest_seconds: optionalInt.refine(
-    (v) => v === undefined || v >= 0,
-    "Rest must be non-negative",
-  ),
-  // When true, lifting_sets.weight_lbs represents ADDED weight on top of
-  // the user's bodyweight (weighted pullup = +25 lbs). UI surfaces "+X".
-  is_bodyweight: z.preprocess(
-    (v) => v === "on" || v === true || v === "true",
-    z.boolean(),
-  ),
-  instructions: optionalText,
-  notes: optionalText,
-  // The `is_active` toggle is set via a dedicated action (archive / unarchive),
-  // not the standard form; it isn't part of this schema.
-});
-
-export type ExerciseInput = z.infer<typeof exerciseSchema>;
-
-
-// ============================================================================
-// WORKOUT TEMPLATES (Phase 3 Wave 2)
-// ============================================================================
-
-// One target set inside a template's planned_sets jsonb array.
-export const plannedSetSchema = z.object({
-  reps:        optionalInt,
-  weight_lbs:  optionalNumber,
-  rpe:         optionalNumber.refine(
-                 (v) => v === undefined || (v >= 1 && v <= 10),
-                 "RPE must be 1-10",
-               ),
-  rir:         optionalNumber.refine(
-                 (v) => v === undefined || (v >= 0 && v <= 10),
-                 "RIR must be 0-10",
-               ),
-  tempo:       optionalText,
-  is_warmup:   z.preprocess(
-                 (v) => v === "on" || v === true || v === "true",
-                 z.boolean(),
-               ),
-  notes:       optionalText,
-});
-
-export type PlannedSetInput = z.infer<typeof plannedSetSchema>;
-
-// One exercise inside a template, with its array of planned sets.
-export const templateExerciseSchema = z.object({
-  exercise_name: z.string().trim().min(1, "Exercise name is required"),
-  position:      z.coerce.number().int().min(0),
-  rest_seconds:  optionalInt,
-  notes:         optionalText,
-  planned_sets:  z.array(plannedSetSchema),
-});
-
-export type TemplateExerciseInput = z.infer<typeof templateExerciseSchema>;
-
-// The full template payload submitted by the builder form.
-export const workoutTemplateSchema = z.object({
-  name:        z.string().trim().min(1, "Name is required"),
-  description: optionalText,
-  notes:       optionalText,
-  // Templates with zero exercises are allowed (you might create the shell
-  // first then come back to fill it). UI nudges toward at least one.
-  exercises:   z.array(templateExerciseSchema),
-});
-
-export type WorkoutTemplateInput = z.infer<typeof workoutTemplateSchema>;
-
-
-// ============================================================================
-// MESOCYCLES (Phase 3 Wave 5c) - user-defined training blocks
-// ============================================================================
-
-export const mesocycleSchema = z.object({
-  name: z.string().trim().min(1, "Name is required"),
-  started_at: z.coerce.date(),
-  planned_weeks: z.coerce
-    .number()
-    .int()
-    .min(1, "Must be at least 1 week")
-    .max(26, "Max 26 weeks"),
-  // Optional 1-indexed week number that marks the deload week. Refined to
-  // be within planned_weeks at the action level since we need cross-field
-  // access.
-  deload_week_number: optionalInt.refine(
-    (v) => v === undefined || v >= 1,
-    "Deload week must be >= 1",
-  ),
-  notes: optionalText,
-});
-
-export type MesocycleInput = z.infer<typeof mesocycleSchema>;
-
 
 // Pre-populated quick-add markers shown as buttons on the form. Each click
 // drops a new result row with the name pre-filled. Order is intentional - the
