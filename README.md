@@ -64,7 +64,8 @@ pnpm dev
 # Create a new migration (creates a timestamped SQL file in supabase/migrations/)
 supabase migration new <descriptive_name>
 
-# Push committed migrations to the hosted Supabase project (no Docker needed)
+# New migrations go live by themselves when they are merged into main (see below).
+# This does the same by hand, if that is ever turned off:
 supabase db push
 
 # Lint and type-check
@@ -75,8 +76,12 @@ pnpm typecheck
 pnpm build
 ```
 
-> Schema changes still go **only** through a migration file + `supabase db push` —
-> never by editing tables in the Supabase dashboard (that causes drift).
+> **Merging a migration into `main` changes the live database.** Supabase's GitHub
+> connection (Supabase dashboard → Project Settings → Integrations, "Deploy to production")
+> watches this repo and runs any file in `supabase/migrations/` it hasn't run yet.
+>
+> Schema changes go **only** through a migration file — never by editing tables in the
+> Supabase dashboard (that causes drift).
 
 ---
 

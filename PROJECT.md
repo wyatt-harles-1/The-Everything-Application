@@ -70,7 +70,7 @@ version:**
    runtime behavior as structured data — the substrate for the AI changing how a module behaves
    without writing code.
 
-**Practical discipline:** schema changes only ever happen via a migration file + `supabase db push`
+**Practical discipline:** schema changes only ever happen via a migration file merged into `main`
 — never by editing in the Supabase dashboard (that causes drift that's painful to debug). New domain
 schemas must also be added to `supabase/config.toml`'s `api.schemas` array.
 
