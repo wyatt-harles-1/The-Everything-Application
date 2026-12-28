@@ -26,7 +26,8 @@ can read and act across all of it.
   **`shared.sources`** tags every row's origin.
 - **RLS on every table**, scoped to the signed-in user.
 - **Server Actions are tool-shaped**; **every module has a `<domain>_rules` table**.
-- **Schema changes only via migration + `supabase db push`** — never edit in the Supabase dashboard.
+- **Schema changes only via a migration file** — never edit in the Supabase dashboard. Merging one
+  into `main` runs it on the live database, through Supabase's GitHub connection.
   Add new domain schemas to `supabase/config.toml`'s `api.schemas` array.
 
 ## Stack & commands
