@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 import { readPreferences } from "@/lib/preferences/server";
-import { htmlThemeAttrs } from "@/lib/preferences/cookie";
+import { htmlThemeAttrs, themeColorFor } from "@/lib/preferences/cookie";
 import { RegisterSW } from "@/components/pwa/RegisterSW";
 
 const geistSans = Geist({
@@ -23,13 +23,11 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Kosmos", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = {
-  // Browser chrome color follows the OS scheme (the in-app theme is separate).
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f6f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
-  ],
-};
+// Colors the browser/status bar to match the theme chosen in the app.
+export async function generateViewport(): Promise<Viewport> {
+  const prefs = await readPreferences();
+  return { themeColor: themeColorFor(prefs.theme) };
+}
 
 // Pre-paint theme resolver. The <html> attributes are already set server-side
 // from the cookie, so concrete themes (light/dark/amoled) need nothing. The

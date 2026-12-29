@@ -28,6 +28,24 @@ export function stringifyPrefsCookie(prefs: Preferences): string {
   return JSON.stringify(prefs);
 }
 
+// Page background of each theme, used to color the browser/status bar. Keep in
+// step with --bg in globals.css.
+const LIGHT_BG = "#f6f6f4";
+const DARK_BG = "#18181b";
+const AMOLED_BG = "#000000";
+
+// Color of the browser/status bar, matched to the chosen theme. Only "system"
+// follows the phone's own light/dark setting.
+export function themeColorFor(theme: Preferences["theme"]) {
+  if (theme === "system") {
+    return [
+      { media: "(prefers-color-scheme: light)", color: LIGHT_BG },
+      { media: "(prefers-color-scheme: dark)", color: DARK_BG },
+    ];
+  }
+  return { light: LIGHT_BG, dark: DARK_BG, amoled: AMOLED_BG }[theme];
+}
+
 // The <html> attributes that drive theming. `theme: "system"` is left as the
 // literal "system" on data-theme-pref and resolved to light/dark by a tiny
 // pre-paint script (see RootLayout); data-theme carries a best-guess so there's
