@@ -1,4 +1,4 @@
-// GET /api/assistant/coach-advice?domain=lifting[&force=1]
+// GET /api/assistant/coach-advice?domain=health[&force=1]
 //
 // The inline "Coach says" cards on the module hubs call this on mount.
 // First hit per day per domain triggers an LLM generation; subsequent
@@ -16,8 +16,6 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 
 const VALID_DOMAINS: CoachDomain[] = [
-  "lifting",
-  "running",
   "health",
   "goals",
 ];

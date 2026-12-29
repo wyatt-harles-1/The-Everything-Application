@@ -22,8 +22,6 @@ const MUTATION_TOOL_NAMES = new Set([
   "create_habit",
   "create_goal",
   "update_goal_status",
-  "update_lifting_rules",
-  "update_running_rules",
   "remember_fact",
   "forget_fact",
 ]);
@@ -33,8 +31,6 @@ const MUTATION_TOOL_NAMES = new Set([
 // can't import that server-only module. Unknown consult_* names fall back
 // to a generic label.
 const CONSULT_LABELS: Record<string, string> = {
-  consult_lifting: "lifting coach",
-  consult_running: "running coach",
   consult_health: "health coach",
   consult_goals: "goals coach",
 };

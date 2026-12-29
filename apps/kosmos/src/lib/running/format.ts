@@ -8,10 +8,6 @@ export function metersToMiles(m: number): number {
   return m / METERS_PER_MILE;
 }
 
-export function milesToMeters(mi: number): number {
-  return mi * METERS_PER_MILE;
-}
-
 // "5.42 mi" / "12.0 mi"
 export function formatMiles(meters: number | null | undefined): string {
   if (meters == null) return "—";

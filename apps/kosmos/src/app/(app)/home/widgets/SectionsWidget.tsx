@@ -12,8 +12,6 @@ export function SectionsWidget() {
         <HomeTile href="/schedule" label="Schedule" />
         <HomeTile href="/habits" label="Habits" />
         <HomeTile href="/goals" label="Goals" />
-        <HomeTile href="/lifting" label="Lifting" />
-        <HomeTile href="/running" label="Running" />
         <HomeTile href="/health" label="Health" />
         <HomeTile href="/assistant" label="Assistant" />
         <HomeTile href="/integrations" label="Integrations" />

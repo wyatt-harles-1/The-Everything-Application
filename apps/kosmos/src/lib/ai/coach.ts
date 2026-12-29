@@ -9,17 +9,11 @@ import "server-only";
 import { generateText } from "ai";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { computeMesoProgress, type MesocycleRow } from "@/lib/lifting/mesocycle";
 import { computeHabitProgress } from "@/lib/scheduler/streak";
-import {
-  formatDuration,
-  formatPace,
-  metersToMiles,
-} from "@/lib/running/format";
 import { getModelForUser } from "./provider";
 import { listMemories, formatMemoriesForPrompt } from "./persistence";
 
-export type CoachDomain = "lifting" | "running" | "health" | "goals";
+export type CoachDomain = "health" | "goals";
 
 function isoToday(): string {
   const d = new Date();
@@ -35,8 +29,6 @@ function isoDaysAgo(days: number): string {
 // pleasantries. Exported so the specialist sub-agents (specialists.ts)
 // reuse the exact same voices instead of duplicating them.
 export const COACH_SYSTEM: Record<CoachDomain, string> = {
-  lifting: `You are the user's lifting coach. Look at their active mesocycle, recent sessions, PRs, and rules. Give ONE specific, actionable suggestion for today - what to lift, when to push or pull back, which lift is lagging, whether they need a deload. Be terse: one or two sentences. Quote concrete numbers when you have them.`,
-  running: `You are the user's running coach. Look at their recent mileage, paces, weekly trend, and rules. Give ONE specific suggestion for today - tempo run, easy day, rest, etc. Reference their current weekly volume when relevant. Be terse: one or two sentences.`,
   health: `You are the user's health-and-recovery coach. Look at recent sleep, Oura recovery (readiness score, HRV, resting HR), mood, body composition, and medication adherence. Surface the most useful single insight for today - what to prioritize, what's drifting, whether recovery supports pushing or backing off. Be terse: one or two sentences.`,
   goals: `You are the user's goals coach. Look at their active goals, priorities, and deadlines. Surface the one most relevant goal to focus on today, or flag a goal that's at risk of slipping. Be terse: one or two sentences.`,
 };
@@ -49,106 +41,6 @@ async function gatherContext(
   domain: CoachDomain,
 ): Promise<Record<string, unknown>> {
   switch (domain) {
-    case "lifting": {
-      const [mesoRes, recentRes, rulesRes] = await Promise.all([
-        supabase
-          .schema("wellness")
-          .from("mesocycles")
-          .select(
-            "id, name, started_at, planned_weeks, deload_week_number, ended_at",
-          )
-          .is("ended_at", null)
-          .maybeSingle(),
-        supabase
-          .schema("wellness")
-          .from("workouts")
-          .select("id, started_at, title, perceived_effort")
-          .eq("kind", "lifting")
-          .gte("started_at", isoDaysAgo(14))
-          .order("started_at", { ascending: false })
-          .limit(8),
-        supabase
-          .schema("wellness")
-          .from("lifting_rules")
-          .select(
-            "frequency_per_week, preferred_days, default_time, skip_deload",
-          )
-          .maybeSingle(),
-      ]);
-      const meso = mesoRes.data as MesocycleRow | null;
-      const progress = meso ? computeMesoProgress(meso) : null;
-      return {
-        today: isoToday(),
-        active_mesocycle: meso
-          ? {
-              name: meso.name,
-              current_week: progress?.currentWeek,
-              planned_weeks: meso.planned_weeks,
-              is_deload: progress?.isDeloadWeek ?? false,
-              days_remaining: progress?.daysRemaining,
-            }
-          : null,
-        recent_lifts: recentRes.data ?? [],
-        lifting_rules: rulesRes.data ?? null,
-      };
-    }
-    case "running": {
-      const [recentRes, rulesRes] = await Promise.all([
-        supabase
-          .schema("wellness")
-          .from("workouts")
-          .select(
-            "id, started_at, title, cardio_sessions(distance_meters, duration_seconds, avg_heart_rate)",
-          )
-          .eq("kind", "running")
-          .gte("started_at", isoDaysAgo(28))
-          .order("started_at", { ascending: false })
-          .limit(8),
-        supabase
-          .schema("wellness")
-          .from("running_rules")
-          .select(
-            "frequency_per_week, preferred_days, default_time, default_distance_meters",
-          )
-          .maybeSingle(),
-      ]);
-      type CardioRow = {
-        distance_meters: number | null;
-        duration_seconds: number | null;
-        avg_heart_rate: number | null;
-      };
-      const runs = (recentRes.data ?? []).map((r) => {
-        const c = (Array.isArray(r.cardio_sessions)
-          ? r.cardio_sessions[0]
-          : r.cardio_sessions) as CardioRow | null;
-        return {
-          when: r.started_at,
-          miles:
-            c?.distance_meters != null
-              ? Number(metersToMiles(Number(c.distance_meters)).toFixed(2))
-              : null,
-          duration: formatDuration(c?.duration_seconds ?? null),
-          pace: formatPace(
-            c?.duration_seconds ?? null,
-            c?.distance_meters ?? null,
-          ),
-          avg_hr: c?.avg_heart_rate ?? null,
-        };
-      });
-      const weekMiles = runs
-        .filter(
-          (r) =>
-            new Date(r.when).getTime() >= Date.now() - 7 * 86400_000 &&
-            r.miles !== null,
-        )
-        .reduce((s, r) => s + (r.miles ?? 0), 0);
-      return {
-        today: isoToday(),
-        this_week_miles: Number(weekMiles.toFixed(2)),
-        recent_runs: runs,
-        running_rules: rulesRes.data ?? null,
-      };
-    }
     case "health": {
       const [
         sleepRes,

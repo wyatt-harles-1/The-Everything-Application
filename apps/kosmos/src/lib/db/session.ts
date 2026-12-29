@@ -30,7 +30,7 @@ export type FormActionState =
       errors?: Record<string, string[] | undefined>;
       // What the user just submitted - the form re-hydrates these as
       // defaultValues so they don't have to retype after a validation fail.
-      // Only scalar fields; arrays managed via useState (lifting_sets,
+      // Only scalar fields; arrays managed via useState (e.g.
       // bloodwork_results) preserve themselves.
       values?: Record<string, string>;
     }

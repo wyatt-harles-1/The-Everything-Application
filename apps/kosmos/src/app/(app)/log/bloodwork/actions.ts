@@ -4,8 +4,7 @@
 //
 // Pattern: insert the panel first to get an id, then upload to
 // {user_id}/{panel_id}.{ext}, then UPDATE the panel's file_path. The
-// dynamic-row results come in as a JSON string from the client (same
-// approach as lifting_sets in the workout form).
+// dynamic-row results come in as a JSON string from the client.
 
 "use server";
 
@@ -283,7 +282,7 @@ export async function updateBloodwork(
     .eq("id", id);
   if (error) return { ok: false, banner: error.message, values };
 
-  // Wipe + reinsert results (same approach as workout sub-tables).
+  // Wipe + reinsert results rather than diffing.
   await ctx.supabase.schema("wellness").from("bloodwork_results").delete().eq("panel_id", id);
   const resultsJson = (fd.get("results_json") as string | null) ?? "[]";
   const results = await writeResults(ctx.supabase, ctx.userId, ctx.sourceId, id, resultsJson);

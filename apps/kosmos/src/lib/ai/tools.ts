@@ -531,59 +531,17 @@ export function buildReadTools(supabase: SupabaseClient) {
         return { count: data?.length ?? 0, entries: data ?? [] };
       },
     }),
-
-    // ------------------------------------------------------------------
-    get_lifting_rules: tool({
-      description:
-        "The user's current lifting-module rules row (invariant #8). Includes weekly frequency, preferred days, default time, skip_deload flag. Returns nulls when no row exists yet (defaults will be used).",
-      inputSchema: z.object({}),
-      execute: async () => {
-        const { data } = await supabase
-          .schema("wellness")
-          .from("lifting_rules")
-          .select(
-            "frequency_per_week, preferred_days, default_time, skip_deload, notes",
-          )
-          .maybeSingle();
-        return { rules: data ?? null };
-      },
-    }),
-
-    // ------------------------------------------------------------------
-    get_running_rules: tool({
-      description:
-        "The user's current running-module rules row (invariant #8). Frequency, preferred days, default time, default distance (meters), active_shoe_id.",
-      inputSchema: z.object({}),
-      execute: async () => {
-        const { data } = await supabase
-          .schema("wellness")
-          .from("running_rules")
-          .select(
-            "frequency_per_week, preferred_days, default_time, default_distance_meters, active_shoe_id, notes",
-          )
-          .maybeSingle();
-        return { rules: data ?? null };
-      },
-    }),
   };
 }
 
 // Which read tools each specialist sub-agent gets (Phase 4e7). The master
 // agent keeps the full set above; a specialist only sees its domain's slice
-// so it stays focused and picks the right tool. query_workouts deliberately
-// appears under both lifting and running since it's the parent-workout read
-// for either kind. These are names into buildReadTools, so there's exactly
-// one definition per tool - no drift between the master and the specialists.
+// so it stays focused and picks the right tool. These are names into
+// buildReadTools, so there's exactly one definition per tool - no drift
+// between the master and the specialists.
 type ReadToolName = keyof ReturnType<typeof buildReadTools>;
 
 const DOMAIN_READ_TOOL_NAMES: Record<CoachDomain, ReadToolName[]> = {
-  lifting: [
-    "query_workouts",
-    "get_lift_pr",
-    "get_active_mesocycle",
-    "get_lifting_rules",
-  ],
-  running: ["query_workouts", "query_recent_runs", "get_running_rules"],
   health: ["query_sleep", "query_mood", "query_readiness"],
   goals: ["query_goals", "query_habits"],
 };

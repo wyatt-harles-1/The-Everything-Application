@@ -9,7 +9,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-export type CoachDomain = "lifting" | "running" | "health" | "goals";
+export type CoachDomain = "health" | "goals";
 
 type CoachResponse =
   | { advice: string; generated_at: string; from_cache: boolean }

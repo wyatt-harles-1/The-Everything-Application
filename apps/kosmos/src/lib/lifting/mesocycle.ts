@@ -1,6 +1,6 @@
-// Pure helpers for mesocycle math. Shared between the server pages
-// (computing "week N of X" + remaining days) and the action layer
-// (auto-tagging new workouts with the active meso).
+// Pure helpers for mesocycle math ("week N of X" + remaining days). Kosmos no
+// longer has lifting pages; this stays so the assistant's read-only tools can
+// describe the training block managed in the separate workout app.
 
 export type MesocycleRow = {
   id: string;
@@ -52,10 +52,4 @@ export function computeMesoProgress(
     daysRemaining,
     isDeloadWeek,
   };
-}
-
-// "Week 3 of 5 · deload" type label, suitable for badges + headers.
-export function formatMesoStatusShort(p: MesoProgress, totalWeeks: number): string {
-  const base = `Week ${p.currentWeek} of ${totalWeeks}`;
-  return p.isDeloadWeek ? `${base} · deload` : base;
 }

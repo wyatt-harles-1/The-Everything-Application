@@ -7,7 +7,14 @@
 > checklists and the **Current focus** section as work lands, so this file is always the handoff
 > point between sessions.
 
-**Last updated:** 2026-06-18
+**Last updated:** 2026-12-27
+
+---
+
+> **Workout features moved out (2026-12-27).** Lifting, running, shoes and workout logging are no
+> longer in Kosmos. They live in a separate workout app that uses the **same Supabase database**.
+> Older sections below that describe those modules, or plan Phase L inside `apps/kosmos`, are
+> history. See §7 for what stayed.
 
 ---
 
@@ -289,6 +296,16 @@ Apple/Google/Samsung are a *later* companion-app effort, not a quick OAuth conne
 ---
 
 ## 7. Current focus — pick up here
+
+**Workout features removed from Kosmos (2026-12-27):**
+- **Removed:** `/lifting`, `/running` (incl. shoes), `/log/workout`, the home "Training block" and
+  "Training load" widgets, lifting schedule suggestions, the lifting + running coaches, and the
+  assistant's ability to change lifting/running rules.
+- **Kept on purpose:** every workout table, its data, RLS policies and migrations (the workout app
+  uses them, so **don't drop or rename them from here**); workout entries on the timeline, calendar
+  and habits; the assistant's *read-only* workout tools, so it can still relate training to
+  sleep/mood; and **Strava sync**, which stays here until the workout app takes it over.
+- Phase L (lifting build-out) now belongs to the workout app, not `apps/kosmos`.
 
 **Just landed (2026-06-09; merged to `main` + deployed to prod 2026-06-10 via PRs #1/#2):**
 - **UI redesign Milestone 1** (`584cd42`): the soft/airy design-system foundation. Semantic design

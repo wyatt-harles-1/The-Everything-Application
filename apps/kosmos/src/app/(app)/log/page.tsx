@@ -18,7 +18,6 @@ const cards: { href: string; label: string; eta?: string }[] = [
   { href: "/log/meal/new", label: "Meal" },
   { href: "/log/mood/new", label: "Mood" },
   { href: "/log/sleep/new", label: "Sleep" },
-  { href: "/log/workout/new", label: "Workout" },
   { href: "/log/body/new", label: "Body comp" },
   { href: "/log/cycle/new", label: "Cycle" },
   // Medication links at the hub (not /new) because dose-logging happens there.
@@ -30,8 +29,8 @@ const cards: { href: string; label: string; eta?: string }[] = [
 // extend as we add more.
 function detailPathFor(eventType: string, detailId: string): string | null {
   switch (eventType) {
-    case "workout":
-      return `/log/workout/${detailId}`;
+    // "workout" events (Strava sync, the separate workout app) still show in the
+    // timeline, but have no page here, so they fall through to "no link".
     case "meal":
       return `/log/meal/${detailId}`;
     case "sleep":

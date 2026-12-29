@@ -4,12 +4,11 @@
 "use client";
 
 import Link from "next/link";
-import { Dumbbell, UtensilsCrossed, Moon, Smile, type LucideIcon } from "lucide-react";
+import { UtensilsCrossed, Moon, Smile, type LucideIcon } from "lucide-react";
 
 import { Sheet } from "@/components/ui/Sheet";
 
 const QUICK_ADD: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/log/workout/new", label: "Workout", icon: Dumbbell },
   { href: "/log/meal/new", label: "Meal", icon: UtensilsCrossed },
   { href: "/log/sleep/new", label: "Sleep", icon: Moon },
   { href: "/log/mood/new", label: "Mood", icon: Smile },
