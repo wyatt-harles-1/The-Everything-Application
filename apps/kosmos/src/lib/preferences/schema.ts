@@ -26,7 +26,8 @@ export type Preferences = {
 };
 
 export const DEFAULT_PREFERENCES: Preferences = {
-  theme: "system",
+  // Light unless the user picks another theme in Settings > Appearance.
+  theme: "light",
   accent: "indigo",
   density: "comfortable",
 };

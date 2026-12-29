@@ -11,8 +11,9 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#0b1020",
-    theme_color: "#0b1020",
+    // The light theme's background (--bg), so the opening screen is light too.
+    background_color: "#f6f6f4",
+    theme_color: "#f6f6f4",
     icons: [
       {
         src: "/icons/icon-512.png",
